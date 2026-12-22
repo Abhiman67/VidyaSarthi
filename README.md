@@ -5,6 +5,10 @@
 <h1 align="center">VidyaSarthi</h1>
 
 <p align="center">
+  <a href="LICENSE"><img src="https://img.shields.io/badge/License-ISC-06402B" alt="ISC License"></a>
+</p>
+
+<p align="center">
   <strong>An AI study workspace for the web and macOS</strong><br>
   Organize coursework, turn lecture notes into practice questions, and plan what to study next.
 </p>
@@ -249,6 +253,12 @@ The web app is in preview. Billing is inactive. GitHub, Gmail, and Notion action
 | [`prisma/`](prisma) | Separate SQLite and PostgreSQL schemas and migrations |
 | [`docs/`](docs/README.md) | Developer guides, [privacy notes](docs/privacy.md), and release records |
 
-## Author and license
+## Author
 
-Created and maintained by [Abhishek](https://github.com/Abhiman67). Copyright © 2026 Abhishek. Licensed under the ISC license as declared in [`package.json`](package.json).
+Created and maintained by [Abhishek](https://github.com/Abhiman67).
+
+## License
+
+VidyaSarthi is licensed under the [ISC License](LICENSE).
+
+Copyright © 2026 Abhishek.
