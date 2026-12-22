@@ -1,146 +1,254 @@
-# VidyaSarthi
+<p align="center">
+  <img src="public/logo.svg" width="72" alt="">
+</p>
 
-VidyaSarthi is a student workspace for coursework, notes, projects, and career preparation. The website supplies accounts and data. The Mac app runs the signed-in workspace pages locally and calls the same hosted APIs.
+<h1 align="center">VidyaSarthi</h1>
 
-Created and maintained by **Abhishek** ([Abhiman67](https://github.com/Abhiman67)).
+<p align="center">
+  <strong>An AI study workspace for the web and macOS</strong><br>
+  Organize coursework, turn lecture notes into practice questions, and plan what to study next.
+</p>
 
-## Start here
+<p align="center">
+  <a href="https://vidyasaarthin.vercel.app/"><strong>Open the website</strong></a> ·
+  <a href="https://github.com/Abhiman67/VidyaSarthi/releases/tag/v1.0.0-unsigned-review">Mac prerelease</a> ·
+  <a href="#run-locally">Run locally</a> ·
+  <a href="#architecture">Architecture</a> ·
+  <a href="docs/README.md">Documentation</a>
+</p>
 
-| If you want to… | Read |
+<p align="center">
+  <img src="docs/images/overview.png" width="69%" alt="Web workspace with study prompts, a note attachment button, and a suggested plan for a graph traversal quiz">
+  <img src="docs/images/menu-bar.png" width="28%" alt="Mac menu bar showing two completed tasks, two remaining tasks, and a revision session">
+</p>
+
+<p align="center"><em>The web workspace and the macOS Today panel, shown with sample coursework.</em></p>
+
+VidyaSarthi keeps an assignment, its deadline, the files you need, and your study plan together. Start with a task or sync an assignment from Google Classroom. Attach your notes, ask Study Coach to explain a concept, and check the cited material before you practice. On a Mac, you can check what’s still due from the menu bar.
+
+> [!IMPORTANT]
+> The [Mac download](https://github.com/Abhiman67/VidyaSarthi/releases/tag/v1.0.0-unsigned-review) is an **unsigned review build** for Apple silicon Macs running macOS 15 or later. It has no Developer ID signature or notarization. macOS may block it. See the [release guide](docs/desktop-release.md) for checksums, installation status, and build instructions.
+
+## A study session in VidyaSarthi
+
+Suppose you have a graph traversal quiz on Friday and a programming lab due the same week.
+
+1. **Plan the week.** Add both deadlines in Tasks or connect Google Classroom. Open **Today** to see overdue work, upcoming tasks for the day, and revision sessions in your time zone.
+2. **Collect the material.** Upload a lecture PDF or write a Markdown note in **Knowledge**. Link related notes with `[[Breadth-first search]]`, browse backlinks, and attach the relevant files to the assignment.
+3. **Practice with Study Coach.** Ask “Using my notes, explain why breadth-first search finds a shortest path in an unweighted graph. Then quiz me one question at a time.” Check the sources and compare your answers with the practice key.
+4. **Schedule the next review.** Review the proposed study sessions before adding them to your planner. Check the Mac menu bar for the remaining lab work while you code.
+
+<details>
+<summary>See the daily plan and Study Coach</summary>
+
+![Today view with four sample tasks for a data structures course and a campus route planner](docs/images/today.png)
+
+![Study Coach with suggested prompts for a course explanation, quiz, and study plan](docs/images/agents.png)
+
+</details>
+
+## What you can do
+
+| Area | Features |
 | --- | --- |
-| Run the website locally | [Run locally](#run-locally) |
-| Configure the hosted service | [PostgreSQL and Vercel](#postgresql-and-vercel) |
-| Build or install the Mac app | [Mac release guide](docs/desktop-release.md) |
-| Download the Mac review build | [Unsigned prerelease](https://github.com/Abhiman67/VidyaSarthi/releases/tag/v1.0.0-unsigned-review) |
-| Check what passed and what remains | [Mac verification record](docs/mac-app-verification.md) |
+| Coursework | Sync Classroom courses, materials, and deadlines. Link tasks to sources, track concept mastery, and schedule revision. |
+| Notes and files | Organize Markdown notes with folders, tags, templates, and a link graph. Restore revisions and export or import a JSON backup. |
+| Study tools | Generate explanations, summaries, flashcards, quizzes, and study plans from selected material. Assignment practice uses self-checks with visible answers. |
+| Projects | Break a project into milestones and tasks. On Mac, ask Codex to propose changes in a selected folder and review them before applying. |
+| Career preparation | Track applications, review skill gaps, draft cover letters, and practice interviews. |
+| Routines and approvals | Schedule recurring work, pause routines, review proposed actions, and inspect activity in the audit log. |
 
-## System architecture
+### Six specialist agents
 
-The website and Mac app share the signed-in workspace pages. The Mac app serves those pages from a bundled Next.js server on `127.0.0.1`; Electron forwards `/api/*` requests through its paired session to the hosted service. The Mac app does not hold a copy of the production database.
+Onboarding suggests a team based on your goals. Each [agent template](src/lib/agents.ts) defines a role and how it should respond.
+
+| Agent | Example prompt |
+| --- | --- |
+| Study Coach | “Build a revision plan around my next two deadlines.” |
+| Project Guide | “Which features can I finish before my project review?” |
+| Code Mentor | “Give me a hint about this bug and a test case that exposes it.” |
+| Career Scout | “Compare my résumé with this internship description. Which skills need evidence?” |
+| Writing Buddy | “Tighten the introduction to my lab report and explain the edits.” |
+| Interview Coach | “Run a mock frontend interview and give feedback after each answer.” |
+
+## Architecture
+
+The browser and Mac app share the Next.js workspace and the same account data. The packaged Mac app serves its pages on `127.0.0.1` and forwards API requests through a paired session. Sign-in, storage, and scheduled work stay on the service. The Mac app needs a connection for live workspace data.
 
 ```mermaid
-flowchart LR
-    Browser[Web browser] --> Web[Next.js website on Vercel]
-    Mac[Electron window and menu bar] --> Local[Bundled Next.js workspace on 127.0.0.1]
-    Local --> Proxy[Electron API proxy]
-    Proxy --> API[Hosted API on Vercel]
-    Web --> API
-    API --> DB[(PostgreSQL via Prisma)]
-    API --> Files[(Object storage)]
-    API --> Google[Google Classroom, Drive, Calendar]
-    Mac --> AI[Gemini API or local Codex CLI]
-    Mac --> Folder[Selected local project folder]
+flowchart TD
+    Web["Browser"] --> Site["Next.js website"]
+    Site --> API["Authenticated API routes"]
+    Mac["Electron app"] --> Local["Bundled Next.js workspace"]
+    Mac --> Panel["Today menu bar panel"]
+    Panel --> API
+    Local --> Proxy["Electron API proxy"]
+    Proxy --> API
+    API --> DB[("PostgreSQL via Prisma")]
+    API --> Storage["S3-compatible file storage"]
+    API --> Google["Classroom, Drive and Calendar"]
+    API --> AI["Hosted AI providers"]
+    Mac --> Provider["Gemini API or Codex CLI"]
+    Mac --> Folder["User-selected project folder"]
 ```
 
-The hosted service owns sign-in, authorization, data, file ingestion, scheduled routines, and persistence. Electron owns the local window, menu bar Today panel, AI provider connection, and selected-folder project work. The [capability map](docs/desktop-capabilities.md) records which side runs each study action.
+| Layer | Technologies |
+| --- | --- |
+| Web and API | Next.js 16 App Router, React 19, TypeScript, Tailwind CSS 4, Auth.js, Zod |
+| macOS | Electron 45, Electron Packager, sandboxed renderers, context-isolated IPC |
+| Persistence | Prisma 6, SQLite for local development, PostgreSQL for deployment |
+| Document processing | PDF.js, Tesseract.js for English OCR, JSZip for DOCX |
+| AI | OpenAI, Gemini, Codex CLI, optional OpenAI embeddings |
+| Jobs and hosting | Inline jobs by default, optional BullMQ and Redis worker, Vercel Cron |
+| Testing | Vitest, Node.js test runner, disposable SQLite databases |
 
-## Download the Mac app
+### How answers use your files
 
-The [unsigned Mac prerelease](https://github.com/Abhiman67/VidyaSarthi/releases/tag/v1.0.0-unsigned-review) has an [arm64 ZIP](https://github.com/Abhiman67/VidyaSarthi/releases/download/v1.0.0-unsigned-review/VidyaSarthi-1.0.0-arm64-unsigned.zip) and its [SHA-256 file](https://github.com/Abhiman67/VidyaSarthi/releases/download/v1.0.0-unsigned-review/VidyaSarthi-1.0.0-arm64-unsigned.zip.sha256). It targets Apple silicon and macOS 15 or later. **It is not Developer ID signed or notarized.** macOS may block a downloaded copy, and a downloaded installation has not been verified. Use it as a review build, not a general release. See the [release guide](docs/desktop-release.md) and [verification record](docs/mac-app-verification.md).
+The web app uses retrieval-augmented generation (RAG) to bring relevant excerpts into a conversation.
 
-## Product scope
+1. **Extract.** The [upload route](src/app/api/files/route.ts) accepts PDF, DOCX, TXT, and Markdown files up to 10 MB. The [parser](src/lib/parser.ts) tries English OCR when a PDF has no extractable text. The ingestion pipeline keeps up to 20,000 characters per file for search.
+2. **Index.** [Background jobs](src/lib/jobs/processors.ts) split text into overlapping chunks. If `OPENAI_API_KEY` is configured, they request `text-embedding-3-small` vectors and store them alongside the chunks.
+3. **Retrieve.** [Search](src/lib/retrieval.ts) combines keyword matches with cosine similarity when embeddings are available. Keyword search still works without an embedding key. Stored vectors are scored in the application, so large libraries need separate scale testing.
+4. **Answer.** The [chat context builder](src/lib/agents/chat-context.ts) checks file ownership, prioritizes attached material, and supplies source names with excerpts. Study Coach is instructed to identify when it has no matching course source.
 
-The current codebase includes:
+On Mac, interactive chat and workspace planning use keyword retrieval and the selected Gemini or Codex connection. The service still handles uploads, indexing, and scheduled routines. The [desktop capability map](docs/desktop-capabilities.md) explains what each provider receives and where results are saved.
 
-- A student workspace with agents, tasks, projects, career goals, routines, approvals, and progress views.
-- A knowledge workspace with Markdown notes, folders, tags, wikilinks, backlinks, a graph, templates, revision history, and JSON import and export.
-- Study actions for explaining, summarizing, quizzing, flashcards, and study plans. File study actions use the selected file as context.
-- Google Classroom course and assignment sync, published course materials, and task reminders. Drive attachments can be imported separately when Google Drive is connected.
-- Assignment workspaces link each task to notes and files, a next action, source-backed practice, concept mastery, and follow-up revision. Classroom coursework opens the same workspace.
-- Read-only Google Calendar event sync and read-only Drive access. GitHub, Notion, and Gmail actions are previews and do not call those providers.
-- Approval records for supported external actions, ownership checks on API routes, audit events, and encrypted integration tokens.
+### Account pairing and recovery
 
-## Current limits
-
-This is an active project, not a fully operated SaaS. Before a public launch, configure and verify production OAuth, database migrations, AI credentials, scheduled jobs, email delivery, backups, and monitoring.
-
-- Billing is a stub. The app does not charge users.
-- Production uploads require S3-compatible storage. Configure the bucket, endpoint, region, and credentials, then verify a put/get/delete round trip against the target provider before accepting live student files. Existing local uploads are not migrated automatically.
-- The default job mode runs jobs inline. Redis workers need a configured Redis service and a running worker process.
-- Uploaded file chunks use OpenAI `text-embedding-3-small` when `OPENAI_API_KEY` is configured. Without it, search uses source text matching. Existing files need reindexing to gain embeddings; notes remain searchable from their Markdown text. The app stores vectors in JSON and scores them in the app, so scale testing is still needed for large libraries.
-- Assignment practice uses an AI provider when configured and falls back to extractive active recall from the selected excerpt. Results are student self-checks against visible answer keys; they are not automatically graded.
-- Google OAuth is a separate Cloud Console setup. Classroom material access needs the `classroom.courseworkmaterials.readonly` scope. Importing attachment contents also needs the separate Drive connection.
-- Some college domains deny the standalone Classroom materials endpoint even when assignment attachments are readable. The materials view keeps accessible assignment attachments and reports restricted courses. A live attachment import still requires a separate Drive connection.
-- Email sends password-reset and workspace-invitation messages only when `RESEND_API_KEY` and `EMAIL_FROM` are configured.
+- **Pairing.** The browser approves a [single-use connection request](src/lib/desktop/pairing.ts) that expires after five minutes. The Mac receives its own session.
+- **Approvals.** The [agent orchestrator](src/lib/agents/orchestrator.ts) checks ownership and pauses actions that require approval. The service records the decision and the run status.
+- **Interrupted saves.** The Mac encrypts completed AI responses in a [local journal](desktop/turn-journal.cjs) before syncing. If the connection drops, choose **AI Connections → Recover saved state** to retry the save without calling the model again.
 
 ## Run locally
 
-You need Node.js 20 or newer and Bun or npm. SQLite is the default local database.
+Use **Node.js 24**, **npm**, and **Bun**. The seed script, integration test runner, and optional queue worker use Bun. The following commands assume a POSIX shell. You can explore the web workspace with SQLite and mock chat responses without Google credentials, Redis, or a paid AI key.
 
-```bash
+### 1. Install dependencies
+
+```sh
+git clone https://github.com/Abhiman67/VidyaSarthi.git
+cd VidyaSarthi
+npm ci
 cp .env.example .env
-bun install
-bunx prisma migrate dev
-bun run db:seed
-bun run dev
 ```
 
-Open <http://localhost:3000>. Set `AUTH_SECRET` in `.env` before signing in. `ALLOW_MOCK_AI="true"` allows local use without an AI provider. Set it to `false` after you configure a supported provider.
+Generate a secret with the following command and paste its output into `AUTH_SECRET` in `.env`. Keep this file private.
 
-## Mac app and release status
-
-Electron bundles the signed-in Next.js workspace and serves it on loopback. The hosted service supplies account data and authenticated APIs. The app has browser account pairing, a menu bar Today panel, Gemini API-key and Codex CLI options, and a selected-folder project workflow.
-
-This repository contains both the website and Mac app source. `desktop/` holds Electron and packaging code. `src/` holds shared pages and hosted APIs. The current local package is in `~/Downloads/app` on the build Mac, with its checksum and a source snapshot. That snapshot does not sync with this repository.
-
-The current Mac ZIP is an unsigned review prerelease. Read the [release guide](docs/desktop-release.md) for signing and manual updates, and the [capability map](docs/desktop-capabilities.md) for the local and hosted execution boundary.
-
-## Google integrations
-
-Set `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET`, then enable the Classroom API, Drive API, and Calendar API in the same Google Cloud project. Add the callback URLs from `.env.example` to the OAuth client. Add the Classroom material read-only scope to the OAuth consent configuration:
-
-```text
-https://www.googleapis.com/auth/classroom.courseworkmaterials.readonly
+```sh
+node -e "console.log(require('node:crypto').randomBytes(32).toString('hex'))"
 ```
 
-Reconnect Classroom after adding the scope. Connect Drive separately if students need to import attachment contents. Google may limit OAuth access to listed test users while the consent screen remains in testing.
+Keep the defaults `DATABASE_URL="file:./dev.db"`, `NEXTAUTH_URL="http://localhost:3000"`, and `ALLOW_MOCK_AI="true"` for the first run. Leave the provider keys empty for mock chat.
 
-## PostgreSQL and Vercel
+### 2. Initialize the database and start the website
 
-The repository keeps separate migration histories for SQLite and PostgreSQL. For a new empty PostgreSQL database, set `DATABASE_URL` and run:
-
-```bash
-npm run db:pg-bootstrap
+```sh
+touch prisma/dev.db
+npx prisma generate
+npx prisma migrate deploy
+npm run db:seed
+npm run dev
 ```
 
-For an existing database that was initialized from the PostgreSQL baseline, verify its schema first, mark `20261118000000_baseline` as applied, and deploy later migrations with `npm run db:pg-deploy`. Do not mark the baseline as applied on an empty database.
+Open [localhost:3000](http://localhost:3000), create an account, and choose your goals. Seeding installs the six agent templates. It does not create a student login. To check the setup, create a task due today and open **Today**.
 
-Vercel uses `npm run build:vercel` through `vercel.json`. Set `DATABASE_URL`, `AUTH_SECRET`, `NEXTAUTH_URL`, OAuth credentials, `CRON_SECRET`, and S3 credentials in the Vercel project. The scheduled route runs the daily responsibility tick, including Classroom sync. Check the Classroom connection status for its last successful sync. Redis jobs need a separately running worker.
+### 3. Run the Mac app
 
-## Useful commands
+On an Apple silicon Mac running macOS 15 or later, set `DESKTOP_APP_ENABLED="true"` in `.env` and restart the web server. In a second terminal, run the following command from the project root.
 
-| Command | Purpose |
+```sh
+npm run desktop:dev
+```
+
+Choose **Connect in browser**, sign in, and approve the pairing you started. Open **VidyaSarthi → AI Connections** to save a Gemini key or select a separately installed and authenticated Codex CLI. Mock web chat does not configure desktop AI.
+
+For a different development server, set `VIDYASARTHI_SERVICE_URL` when launching Electron. The URL must match the service’s authentication origin. Use HTTPS outside loopback development.
+
+<details>
+<summary>Build and inspect a Mac package</summary>
+
+For a disconnected build that tests packaging, run the following commands.
+
+```sh
+npm run desktop:package:review
+npm run desktop:inspect
+```
+
+This local **VidyaSarthi Review** build deliberately uses a placeholder service address and cannot sign in. To package an app that can pair, deploy the desktop endpoints, enable `DESKTOP_APP_ENABLED` on the service, and replace the example origin below with your trusted HTTPS origin.
+
+```sh
+VIDYASARTHI_RELEASE_ORIGIN=https://your-service.example npm run desktop:package
+```
+
+The packaged service origin is fixed at build time. See the [Mac release guide](docs/desktop-release.md) for signing, notarization, verification, and updates.
+
+</details>
+
+## Configuration
+
+Start with [`.env.example`](.env.example). Restart the service after changing environment variables.
+
+| Capability | Settings |
 | --- | --- |
-| `bun run dev` | Start the development server |
-| `bun run build` | Generate the local Prisma client and build the app |
-| `bun run build:vercel` | Sync the PostgreSQL schema and build for Vercel |
-| `bun run typecheck` | Check TypeScript types |
-| `bun run test` | Run the Vitest suite |
-| `bun run test:integration` | Run the integration suite |
-| `bun run lint` | Run ESLint |
-| `bun run worker` | Start the background worker |
-| `npm run db:pg-deploy` | Apply PostgreSQL migrations |
+| Web AI | Set `GEMINI_API_KEY` or `OPENAI_API_KEY`. If both are present, choose `CHAT_AI_PROVIDER=gemini` or `openai`. Set `ALLOW_MOCK_AI=false` for live use. |
+| File embeddings | Set `OPENAI_API_KEY` before indexing. Reindex existing uploads to add vectors. |
+| Google services | Set `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, and a separate `ENCRYPTION_KEY` for stored OAuth tokens. |
+| Email | Set `RESEND_API_KEY` and `EMAIL_FROM` for password resets and workspace invitations. |
+| Scheduled routines | Set `CRON_SECRET` for the daily scheduler and Classroom sync. |
+| Background worker | Set `JOB_EXECUTION_MODE=redis` and `REDIS_URL`, then run `npm run worker` as a separate process. Otherwise jobs run inline. |
+| Hosted file storage | Set `S3_BUCKET`, `S3_ENDPOINT`, `S3_REGION`, `S3_ACCESS_KEY`, and `S3_SECRET_KEY`. Use `S3_SESSION_TOKEN` for temporary credentials. |
 
-## Repository map
+### Google connections
+
+Enable the APIs you need in Google Cloud and register the matching redirect URLs on your OAuth client. Replace `http://localhost:3000` with your deployed origin for hosted environments.
+
+| Connection | Local redirect URL | Access |
+| --- | --- | --- |
+| Google sign-in | `http://localhost:3000/api/auth/callback/google` | Optional account login with `ENABLE_GOOGLE_SIGN_IN=true` |
+| Classroom | `http://localhost:3000/api/integrations/classroom/callback` | Read courses, coursework, and published materials |
+| Drive | `http://localhost:3000/api/integrations/drive/callback` | Read and import selected files and Classroom attachments |
+| Calendar | `http://localhost:3000/api/integrations/calendar/callback` | Read calendar events |
+
+Connect Classroom, Drive, and Calendar under **Settings → Connected Integrations**. Classroom can list attachments, but importing their contents requires a separate Drive connection. If course materials are missing, check the [requested scopes](src/lib/integrations/scopes.ts) and your institution’s access rules.
+
+## Tests and verification
+
+The three suites cover **179 automated checks**. The integration script uses the `sqlite3` command-line tool, a temporary database, and isolated file storage.
+
+| Command | Coverage |
+| --- | --- |
+| `npm test` | 114 unit tests for application logic, AI responses, permissions, and date handling |
+| `npm run test:integration` | 48 integration tests for database workflows, account isolation, pairing, and recovery |
+| `npm run test:desktop` | 17 desktop checks for provider connections, streaming, project changes, and the Today panel |
+| `npm run typecheck` | TypeScript validation |
+| `npm run lint` | ESLint checks |
+
+See the [Mac verification record](docs/mac-app-verification.md) for dated test results and the [manual QA guide](docs/e2e-qa.md) for end-to-end checks. Automated tests do not establish production OAuth access or macOS distribution approval.
+
+## Deploy the web service
+
+1. **Configure PostgreSQL.** Set `DATABASE_URL` to your PostgreSQL connection string. For a new empty database, run `npm run db:pg-bootstrap`. For an existing deployment, back it up and confirm its migration history matches [the PostgreSQL baseline](prisma/postgres/migrations) before running `npm run db:pg-deploy`.
+2. **Configure the host.** Set `NEXTAUTH_URL` to the public origin and supply production secrets, AI settings, and the integrations you use. Enable desktop endpoints if Macs will connect.
+3. **Verify uploads.** Configure S3-compatible storage and test saving, retrieving, and deleting a sample file before accepting student uploads. Local files are not migrated automatically.
+4. **Deploy on Vercel.** [`vercel.json`](vercel.json) runs `npm run build:vercel` with the PostgreSQL Prisma client and schedules `/api/responsibilities/tick` daily at 01:00 UTC. Run the Redis worker separately if you enabled it.
+5. **Check the deployment.** Inspect `/api/health` for database and queue status. Test sign-in, file access, and any configured integrations. Review the [launch checklist](docs/launch-checklist.md) and [backup guide](docs/backups.md).
+
+The web app is in preview. Billing is inactive. GitHub, Gmail, and Notion actions are previews and do not contact those providers.
+
+## Repository guide
 
 | Path | Contents |
 | --- | --- |
-| `src/app` | Public pages, student workspace, and API routes |
-| `src/components` | Shared UI and workspace components |
-| `src/lib/agents` | Agent planner, run orchestration, and state transitions |
-| `src/lib/integrations` | Google OAuth, Classroom, Drive, Calendar, and provider adapters |
-| `src/lib/jobs` | Inline and Redis job queues and processors |
-| `src/lib/storage` | File storage interface and current local storage driver |
-| `desktop` | Electron shell, menu bar Today panel, packaging and package inspection |
-| `release` | Local Mac builds and ZIPs; ignored by Git |
-| `prisma/schema.prisma` | SQLite schema |
-| `prisma/migrations` | SQLite migration history |
-| `prisma/postgres` | PostgreSQL schema and migration history |
+| [`src/app/`](src/app) | Public website, workspace pages, and API routes |
+| [`src/components/`](src/components) | Shared React components and desktop views |
+| [`src/lib/agents/`](src/lib/agents) | Agent planning, chat context, run state, and orchestration |
+| [`src/lib/integrations/`](src/lib/integrations) | Google OAuth, sync, and import logic |
+| [`src/lib/jobs/`](src/lib/jobs) | Job dispatch, file processing, and queue workers |
+| [`src/lib/desktop/`](src/lib/desktop) | Account pairing, desktop requests, and result persistence |
+| [`desktop/`](desktop) | Electron main process, preload bridges, menu bar, and packaging |
+| [`prisma/`](prisma) | Separate SQLite and PostgreSQL schemas and migrations |
+| [`docs/`](docs/README.md) | Developer guides, [privacy notes](docs/privacy.md), and release records |
 
-## Documentation
+## Author and license
 
-See the [documentation index](docs/README.md) for active guides and archived plans. `design.md` records product and visual intent. The code remains the implementation reference.
-
-## License
-
-Copyright © 2026 Abhishek. This project uses the ISC License. See `package.json`.
+Created and maintained by [Abhishek](https://github.com/Abhiman67). Copyright © 2026 Abhishek. Licensed under the ISC license as declared in [`package.json`](package.json).
