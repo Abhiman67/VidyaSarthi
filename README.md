@@ -5,12 +5,24 @@
 <h1 align="center">VidyaSarthi</h1>
 
 <p align="center">
+  <a href="https://github.com/Abhiman67/VidyaSarthi/actions/workflows/ci.yml"><img src="https://github.com/Abhiman67/VidyaSarthi/actions/workflows/ci.yml/badge.svg?branch=main" alt="GitHub Actions CI on main"></a>
+  <a href="https://vidyasaarthin.vercel.app/"><img src="https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fapi.github.com%2Frepos%2FAbhiman67%2FVidyaSarthi%2Fcommits%2Fmain%2Fstatus&amp;query=%24.statuses%5B0%5D.state&amp;label=Vercel&amp;logo=vercel&amp;color=161616" alt="Vercel deployment status on main"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/License-ISC-06402B" alt="ISC License"></a>
 </p>
 
 <p align="center">
   <strong>An AI study workspace for the web and macOS</strong><br>
   Organize coursework, turn lecture notes into practice questions, and plan what to study next.
+</p>
+
+<p align="center">
+  <img src="https://img.shields.io/badge/Next.js-171717?logo=nextdotjs&amp;logoColor=white" alt="Next.js">
+  <img src="https://img.shields.io/badge/React-20232A?logo=react&amp;logoColor=61DAFB" alt="React">
+  <img src="https://img.shields.io/badge/TypeScript-3178C6?logo=typescript&amp;logoColor=white" alt="TypeScript">
+  <img src="https://img.shields.io/badge/Electron-2B2E3A?logo=electron&amp;logoColor=9FEAF9" alt="Electron">
+  <img src="https://img.shields.io/badge/Tailwind_CSS-075985?logo=tailwindcss&amp;logoColor=white" alt="Tailwind CSS">
+  <img src="https://img.shields.io/badge/Prisma-2D3748?logo=prisma&amp;logoColor=white" alt="Prisma">
+  <img src="https://img.shields.io/badge/PostgreSQL-4169E1?logo=postgresql&amp;logoColor=white" alt="PostgreSQL">
 </p>
 
 <p align="center">
