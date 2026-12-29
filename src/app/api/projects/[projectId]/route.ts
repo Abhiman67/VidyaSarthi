@@ -5,7 +5,7 @@ import { handleApi, invalid, notFound } from "@/lib/api";
 
 export const GET = handleApi<{ projectId: string }>(async (_req, { userId: id }, params) => {
   const { projectId } = params;
-  const project = await db.project.findFirst({ where: { id: projectId, ownerId: id }, include: { tasks: true, milestones: { orderBy: { position: "asc" } }, risks: { orderBy: { createdAt: "desc" } } } });
+  const project = await db.project.findFirst({ where: { id: projectId, ownerId: id }, include: { tasks: true, milestones: { include: { tasks: { select: { id: true, status: true } } }, orderBy: { position: "asc" } }, risks: { orderBy: { createdAt: "desc" } } } });
   if (!project) throw notFound("Project");
   return NextResponse.json({ project });
 });
